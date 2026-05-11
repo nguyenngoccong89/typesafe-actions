@@ -370,6 +370,7 @@ const counterReducer = createReducer(0)
   .handleAction(add, ... // <= error is shown on duplicated or invalid actions
   .handleAction(increment, (state, _) => state + 1)
   .handleAction(... // <= error is shown when all actions are handled
+  .defaultHandler((state, action) => state) // handles remaining actions
   
   // or handle multiple actions using array
   .handleAction([add, increment], (state, action) =>
@@ -760,6 +761,7 @@ createReducer<TState, TRootAction>(initialState)
   .handleAction([actionCreator1, actionCreator2, ...actionCreatorN], reducer)
   .handleType(type, reducer)
   .handleType([type1, type2, ...typeN], reducer)
+  .defaultHandler(reducer)
 ```
 
 Examples:
@@ -803,6 +805,10 @@ const counterReducer = createReducer<State, Action>(0)
 const counterReducer = createReducer<State, Action>(0)
   .handleType('ADD', (state, action) => state + action.payload)
   .handleType('INCREMENT', (state, _) => state + 1);
+
+const loadingReducer = createReducer<boolean, Action>(false)
+  .handleAction([add, increment], (state, action) => true)
+  .defaultHandler((state, action) => false);
 ```
 
 **Extend or compose reducers - every operation is completely typesafe:**

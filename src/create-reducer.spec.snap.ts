@@ -68,6 +68,50 @@ const initialState = 0;
   // @dts-jest:pass
   Object.keys({ ...emptyReducer.handlers }); // => []
 
+  const counterReducer5 = emptyReducer
+    .handleAction([add, increment], (state, action) =>
+      state + (action.type === 'ADD' ? action.payload : 1)
+    )
+    .defaultHandler(state => state - 1);
+  // @dts-jest:pass:snap -> Record<"ADD" | "INCREMENT", (state: number, action: T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">) => number>
+  counterReducer5.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...counterReducer5.handlers }); // => ["ADD", "INCREMENT"]
+  // @dts-jest:pass
+  counterReducer5(0, decrement()); // => -1
+
+  const reducerBeforeDefault = emptyReducer.handleAction(
+    [add, increment],
+    state => state
+  );
+  type RemainingDefaultAction = Parameters<
+    Parameters<typeof reducerBeforeDefault.defaultHandler>[0]
+  >[1];
+  // @dts-jest:pass:snap -> T.EmptyAction<"DECREMENT">
+  null as any as RemainingDefaultAction;
+
+  const defaultOnlyReducer = emptyReducer.defaultHandler((state, action) => {
+    return action.type === 'ADD' ? state + action.payload : state + 1;
+  });
+  type RootDefaultAction = Parameters<
+    Parameters<typeof emptyReducer.defaultHandler>[0]
+  >[1];
+  // @dts-jest:pass:snap -> T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">
+  null as any as RootDefaultAction;
+  // @dts-jest:pass:snap -> Record<never, (state: number, action: T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">) => number>
+  defaultOnlyReducer.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...defaultOnlyReducer.handlers }); // => []
+  // @dts-jest:pass
+  defaultOnlyReducer(0, add(4)); // => 4
+
+  const counterReducer6 = emptyReducer.handleAction(
+    [add, increment, decrement],
+    state => state
+  );
+  // @dts-jest:fail:snap -> Property 'defaultHandler' does not exist on type 'Reducer<number, PayloadAction<"ADD", number> | EmptyAction<"INCREMENT"> | EmptyAction<"DECREMENT">> & { handlers: Record<...>; }'.
+  counterReducer6.defaultHandler;
+
   {
     [
       counterReducer1,
@@ -93,6 +137,11 @@ const initialState = 0;
       // @dts-jest:pass
       fn(0, add(4)); // => 4
     });
+
+    // @dts-jest:pass
+    counterReducer5(0, decrement()); // => -1
+    // @dts-jest:pass
+    defaultOnlyReducer(0, increment()); // => 1
   }
 }
 
@@ -230,6 +279,28 @@ const initialState = 0;
   // @dts-jest:pass
   Object.keys({ ...reducerTest.handlers }); // => []
 
+  const counterReducer5 = reducerTest
+    .handleType(['ADD', 'INCREMENT'], (state, action) =>
+      state + (action.type === 'ADD' ? action.payload : 1)
+    )
+    .defaultHandler(state => state - 1);
+  // @dts-jest:pass:snap -> Record<"ADD" | "INCREMENT", (state: number, action: T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">) => number>
+  counterReducer5.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...counterReducer5.handlers }); // => ["ADD", "INCREMENT"]
+  // @dts-jest:pass
+  counterReducer5(0, decrement()); // => -1
+
+  const reducerBeforeDefault = reducerTest.handleType(
+    ['ADD', 'INCREMENT'],
+    state => state
+  );
+  type RemainingTypeDefaultAction = Parameters<
+    Parameters<typeof reducerBeforeDefault.defaultHandler>[0]
+  >[1];
+  // @dts-jest:pass:snap -> T.EmptyAction<"DECREMENT">
+  null as any as RemainingTypeDefaultAction;
+
   {
     [
       counterReducer1,
@@ -254,5 +325,8 @@ const initialState = 0;
       // @dts-jest:pass
       fn(0, add(4)); // => 4
     });
+
+    // @dts-jest:pass
+    counterReducer5(0, decrement()); // => -1
   }
 }
